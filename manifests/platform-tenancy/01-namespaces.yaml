@@ -1,0 +1,22 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: acme-api-dev
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    platform.tier: dev
+    data-classification: internal
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: acme-api-stage
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    platform.tier: stage
+    data-classification: internal

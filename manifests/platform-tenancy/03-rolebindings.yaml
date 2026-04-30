@@ -1,0 +1,76 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-group-admins
+  namespace: acme-api-dev
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    data-classification: internal
+roleRef:
+  apiGroup: rbac.authorization.k8s.io # Which API owns roleRef: ClusterRole lives in this group (wrong apiGroup = broken ref).
+  kind: ClusterRole # Cluster-wide rule bundle; this RoleBinding grants it only inside metadata.namespace above (not whole cluster).
+  name: admin # Name of an existing ClusterRole on the cluster (OpenShift built-in); this manifest does not define the role.
+subjects:
+  - apiGroup: rbac.authorization.k8s.io # Which API owns this subject type: Group is an RBAC subject here.
+    kind: Group # Not User/ServiceAccount: Entra/OIDC users get access when OpenShift sees them in this group.
+    name: team-acme-admins # Must exactly match the group name OpenShift uses after IdP claim mapping or group sync.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-group-developers
+  namespace: acme-api-dev
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    data-classification: internal
+roleRef:
+  apiGroup: rbac.authorization.k8s.io # RBAC API group for the ClusterRole reference.
+  kind: ClusterRole # Same pattern: cluster-defined role, namespace-scoped grant via this RoleBinding.
+  name: edit # Narrower built-in ClusterRole than admin; still only within metadata.namespace.
+subjects:
+  - apiGroup: rbac.authorization.k8s.io # RBAC subject apiGroup for kind: Group.
+    kind: Group # Developers group from Entra/OIDC must resolve to this name in OpenShift.
+    name: team-acme-developers # Exact OpenShift group name; change if your IdP emits a different string.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-group-admins
+  namespace: acme-api-stage
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    data-classification: internal
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole # Reuses name platform-group-admins in a different namespace — valid; object identity is namespace + name + kind + apiVersion.
+  name: admin
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: team-acme-admins
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-group-developers
+  namespace: acme-api-stage
+  labels:
+    platform.team/id: acme
+    platform.environment: nonprod
+    platform.cluster: ocp-nonprod-01
+    data-classification: internal
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole # edit ClusterRole in stage namespace for developers group.
+  name: edit
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: team-acme-developers

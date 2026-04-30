@@ -1,0 +1,23 @@
+# AppProject: limits WHERE applications (spec.project: team-acme) may deploy.
+# It does NOT list Microsoft Entra groups — group mapping is in argocd-rbac-cm policy.csv (g, and p, lines).
+# Apply into the Argo CD control plane namespace (often openshift-gitops).
+# Adjust namespace list to match your team; add sourceRepos as needed.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-acme
+  namespace: openshift-gitops
+spec:
+  description: Acme team — deploy only to listed namespaces
+  destinations:
+    - name: in-cluster
+      server: https://kubernetes.default.svc
+      namespace: acme-api-dev
+    - name: in-cluster-stage
+      server: https://kubernetes.default.svc
+      namespace: acme-api-stage
+  sourceRepos:
+    - '*'
+  # Tighten sourceRepos to your org’s Git hosts and paths per team in production.
+  # Add namespaceResourceWhitelist / clusterResourceBlacklist etc. if policy requires it.

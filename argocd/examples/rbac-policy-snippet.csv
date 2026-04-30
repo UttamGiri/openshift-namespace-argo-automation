@@ -1,0 +1,34 @@
+# Merge these lines into ConfigMap argocd-rbac-cm, key policy.csv (same namespace as Argo CD, often openshift-gitops).
+# Official format: https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/
+#
+# --- How a group "attaches" ---
+#
+# Line type "g" (grant):   g, <WHO>, <ROLE>
+#   - <WHO>  = string Argo CD sees from OIDC after login (often same as Entra group name, e.g. team-acme-developers).
+#   - <ROLE> = role:NAME  where NAME is a custom Argo CD role you invent (here: acme-gitops-user).
+#   Meaning: every user who is in OIDC group "team-acme-developers" receives Argo CD role "acme-gitops-user".
+#
+# Line type "p" (policy): p, <SUBJECT>, <resource>, <action>, <object>, allow|deny
+#   - <SUBJECT> = role:acme-gitops-user  (the same custom role you granted with "g" lines).
+#   - <resource> = applications | logs | exec | projects | ...
+#   - <action>   = get | sync | create | * | ...
+#   - <object>   = which apps/projects this applies to; team-acme/* means "any Application in AppProject team-acme".
+#   Meaning: that role may perform those actions only on objects matching the pattern.
+#
+# So: OIDC puts user in group --> "g" binds group to Argo role --> "p" defines what that role can do.
+#
+# --- Example policies (custom role acme-gitops-user, AppProject name team-acme) ---
+#
+p, role:acme-gitops-user, applications, *, team-acme/*, allow
+p, role:acme-gitops-user, applications, create, team-acme/*, allow
+p, role:acme-gitops-user, applications, update, team-acme/*, allow
+p, role:acme-gitops-user, applications, delete, team-acme/*, allow
+p, role:acme-gitops-user, applications, sync, team-acme/*, allow
+p, role:acme-gitops-user, applications, override, team-acme/*, allow
+p, role:acme-gitops-user, applications, action/*, team-acme/*, allow
+p, role:acme-gitops-user, logs, get, team-acme/*, allow
+p, role:acme-gitops-user, exec, create, team-acme/*, allow
+p, role:acme-gitops-user, projects, get, team-acme, allow
+#
+# Attach Entra/OIDC group to the custom role (change left side to match your IdP group string exactly).
+g, team-acme-developers, role:acme-gitops-user

@@ -1,0 +1,19 @@
+# Optional: second hostname to the SAME Argo CD server Service (one install, vanity URL).
+# Edit: metadata.namespace, spec.host, spec.to.name to match your OpenShift GitOps install.
+# Coordinate with argocd-cm url and Entra redirect URIs if you use multiple hosts (see argocd/README.md).
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: argocd-vanity-acme
+  namespace: openshift-gitops
+spec:
+  host: argocd-acme.apps.CHANGE_ME.example.com
+  to:
+    kind: Service
+    name: openshift-gitops-server
+  port:
+    targetPort: https
+  tls:
+    termination: passthrough
+    insecureEdgeTerminationPolicy: None
